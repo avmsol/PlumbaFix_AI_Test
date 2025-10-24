@@ -40,7 +40,16 @@ const confidenceConfig = {
 };
 
 export function AnalysisResults({ analysis, imageData, onNewAnalysis }: AnalysisResultsProps) {
-  const SeverityIcon = severityConfig[analysis.severity].icon;
+  // Fallback to medium if severity is invalid or undefined
+  const severity = (analysis.severity && severityConfig[analysis.severity]) 
+    ? analysis.severity 
+    : "medium";
+  const SeverityIcon = severityConfig[severity].icon;
+
+  // Fallback to medium if confidence is invalid or undefined
+  const confidence = (analysis.confidence && confidenceConfig[analysis.confidence])
+    ? analysis.confidence
+    : "medium";
 
   return (
     <div className="space-y-6 pb-6">
@@ -60,19 +69,19 @@ export function AnalysisResults({ analysis, imageData, onNewAnalysis }: Analysis
               {analysis.issueTitle}
             </h1>
             <div className="flex items-center gap-2 text-sm">
-              <span className={confidenceConfig[analysis.confidence].color} data-testid="text-confidence">
-                {confidenceConfig[analysis.confidence].label}
+              <span className={confidenceConfig[confidence].color} data-testid="text-confidence">
+                {confidenceConfig[confidence].label}
               </span>
             </div>
           </div>
           <Badge
             variant="outline"
-            className={`${severityConfig[analysis.severity].color} flex items-center gap-1.5 px-3 py-1.5`}
-            data-testid={`badge-severity-${analysis.severity}`}
+            className={`${severityConfig[severity].color} flex items-center gap-1.5 px-3 py-1.5`}
+            data-testid={`badge-severity-${severity}`}
           >
-            <SeverityIcon className="w-4 h-4" data-testid={`icon-severity-${analysis.severity}`} />
+            <SeverityIcon className="w-4 h-4" data-testid={`icon-severity-${severity}`} />
             <span className="font-semibold text-xs uppercase tracking-wide" data-testid="text-severity-label">
-              {severityConfig[analysis.severity].label}
+              {severityConfig[severity].label}
             </span>
           </Badge>
         </div>
