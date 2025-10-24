@@ -26,8 +26,8 @@ export default function Home() {
 
   const analyzeMutation = useMutation({
     mutationFn: async (imageData: string) => {
-      const response = await apiRequest<AnalysisResponse>("POST", "/api/analyze", { imageData });
-      return { response, imageData };
+      const analysisResponse = await apiRequest("POST", "/api/analyze", { imageData }) as unknown as AnalysisResponse;
+      return { response: analysisResponse, imageData };
     },
     onSuccess: (data) => {
       setCurrentAnalysis(data);
