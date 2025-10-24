@@ -20,19 +20,15 @@ export function CameraCapture({ onImageCapture }: CameraCaptureProps) {
   useEffect(() => {
     if (stream && videoRef.current) {
       videoRef.current.srcObject = stream;
-      console.log("Video element srcObject set via useEffect");
     }
   }, [stream]);
 
   const startCamera = useCallback(async () => {
     try {
       setError(null);
-      console.log("Requesting camera access...");
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
       });
-      console.log("Camera access granted, stream:", mediaStream);
-      console.log("Video tracks:", mediaStream.getVideoTracks());
       setIsCameraActive(true);
       setStream(mediaStream);
     } catch (err) {
