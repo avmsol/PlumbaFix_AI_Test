@@ -3,6 +3,8 @@ import { useLocation } from "wouter";
 import { useLayoutEffect } from "react";
 import { setAccessTokenGetter, queryClient } from "@/lib/queryClient";
 
+const DEV_MODE = import.meta.env.VITE_DEV_MODE === 'true';
+
 interface Auth0ProviderWithConfigProps {
   children: React.ReactNode;
 }
@@ -30,6 +32,11 @@ function Auth0TokenSetup({ children }: { children: React.ReactNode }) {
 }
 
 export const Auth0ProviderWithNavigate = ({ children }: Auth0ProviderWithConfigProps) => {
+  // In dev mode, skip Auth0 provider entirely
+  if (DEV_MODE) {
+    return <>{children}</>;
+  }
+
   const [, setLocation] = useLocation();
 
   const domain = import.meta.env.VITE_AUTH0_DOMAIN;
