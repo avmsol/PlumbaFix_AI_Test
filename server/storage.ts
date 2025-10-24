@@ -12,6 +12,7 @@ export interface IStorage {
   getAnalysis(id: string): Promise<Analysis | undefined>;
   getAllAnalyses(): Promise<Analysis[]>;
   getUserAnalyses(userId: string): Promise<Analysis[]>;
+  deleteAnalysis(id: string): Promise<boolean>;
 }
 
 export class PostgresStorage implements IStorage {
@@ -73,6 +74,11 @@ export class PostgresStorage implements IStorage {
 
   async getUserAnalyses(userId: string): Promise<Analysis[]> {
     return await db.select().from(analyses).where(eq(analyses.userId, userId)).orderBy(desc(analyses.timestamp));
+  }
+
+  async deleteAnalysis(id: string): Promise<boolean> {
+    const result = await db.delete(analyses).where(eq(analyses.id, id));
+    return true;
   }
 }
 
