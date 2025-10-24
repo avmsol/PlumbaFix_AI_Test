@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Upload, X, ImageIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -16,6 +16,14 @@ export function CameraCapture({ onImageCapture }: CameraCaptureProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Set video srcObject when stream changes and video element is available
+  useEffect(() => {
+    if (stream && videoRef.current) {
+      videoRef.current.srcObject = stream;
+      console.log("Video element srcObject set via useEffect");
+    }
+  }, [stream]);
+
   const startCamera = useCallback(async () => {
     try {
       setError(null);
@@ -25,14 +33,8 @@ export function CameraCapture({ onImageCapture }: CameraCaptureProps) {
       });
       console.log("Camera access granted, stream:", mediaStream);
       console.log("Video tracks:", mediaStream.getVideoTracks());
-      setStream(mediaStream);
       setIsCameraActive(true);
-      if (videoRef.current) {
-        videoRef.current.srcObject = mediaStream;
-        console.log("Video element srcObject set");
-      } else {
-        console.error("Video ref is null");
-      }
+      setStream(mediaStream);
     } catch (err) {
       console.error("Camera error:", err);
       setError(`Unable to access camera: ${err instanceof Error ? err.message : 'Unknown error'}. Please allow camera permissions or use the upload option.`);
