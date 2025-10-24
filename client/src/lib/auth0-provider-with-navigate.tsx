@@ -1,12 +1,44 @@
 import { Auth0Provider, AppState, useAuth0 } from "@auth0/auth0-react";
 import { useLocation } from "wouter";
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, createContext, useContext } from "react";
 import { setAccessTokenGetter, queryClient } from "@/lib/queryClient";
 
 const DEV_MODE = import.meta.env.VITE_DEV_MODE === 'true';
 
 interface Auth0ProviderWithConfigProps {
   children: React.ReactNode;
+}
+
+// Mock Auth0 value for dev mode
+const mockAuth0Value = {
+  isAuthenticated: true,
+  isLoading: false,
+  user: {
+    sub: 'dev-user-123',
+    email: 'dev@plumbafix.local',
+    given_name: 'Dev',
+    family_name: 'User',
+  },
+  getAccessTokenSilently: async () => 'dev-token',
+  loginWithRedirect: async () => {},
+  logout: () => {},
+};
+
+// Mock Auth0 context for dev mode
+const MockAuth0Context = createContext(mockAuth0Value);
+
+// Mock Auth0 Provider for dev mode
+function MockAuth0Provider({ children }: { children: React.ReactNode }) {
+  return (
+    <MockAuth0Context.Provider value={mockAuth0Value}>
+      {children}
+    </MockAuth0Context.Provider>
+  );
+}
+
+// Custom hook that works in both real and dev mode
+export function useMockAuth0() {
+  return useContext(MockAuth0Context);
 }
 
 // Inner component that sets up the token getter BEFORE first render
@@ -32,9 +64,9 @@ function Auth0TokenSetup({ children }: { children: React.ReactNode }) {
 }
 
 export const Auth0ProviderWithNavigate = ({ children }: Auth0ProviderWithConfigProps) => {
-  // In dev mode, skip Auth0 provider entirely
+  // In dev mode, use mock provider instead
   if (DEV_MODE) {
-    return <>{children}</>;
+    return <MockAuth0Provider>{children}</MockAuth0Provider>;
   }
 
   const [, setLocation] = useLocation();

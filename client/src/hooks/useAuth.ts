@@ -1,6 +1,7 @@
 // Auth0 integration - client hook for authentication state
 import { useAuth0 } from "@auth0/auth0-react";
 import { useQuery } from "@tanstack/react-query";
+import { useMockAuth0 } from "@/lib/auth0-provider-with-navigate";
 
 // Development mode bypass - set to true to skip Auth0 login
 const DEV_MODE = import.meta.env.VITE_DEV_MODE === 'true';
@@ -15,6 +16,10 @@ const DEV_USER = {
 };
 
 export function useAuth() {
+  // In dev mode, use mock Auth0 context
+  const mockAuth = DEV_MODE ? useMockAuth0() : null;
+  const realAuth = !DEV_MODE ? useAuth0() : null;
+
   const { 
     isAuthenticated: auth0Authenticated, 
     isLoading: auth0Loading, 
@@ -22,7 +27,7 @@ export function useAuth() {
     getAccessTokenSilently,
     loginWithRedirect,
     logout: auth0Logout
-  } = useAuth0();
+  } = DEV_MODE ? mockAuth! : realAuth!;
 
   // Dev mode bypass
   if (DEV_MODE) {
