@@ -48,6 +48,13 @@ PlumbaFix is a mobile-first web application that uses AI to help plumbers and DI
    - Analysis data persists across server restarts and devices
    - Parts, tools, and **repair steps** stored as structured JSONB data
 
+6. **Interactive Loading Experience** ✨ NEW
+   - Animated progress percentage (0-95%) during AI analysis
+   - Educational plumbing longevity tips that rotate every 4 seconds
+   - 10 curated maintenance tips to extend plumbing component lifespan
+   - Engaging user experience to prevent boredom during processing
+   - Smooth animations and visual feedback
+
 ## Technical Stack
 
 ### Frontend
@@ -75,7 +82,7 @@ PlumbaFix is a mobile-first web application that uses AI to help plumbers and DI
 │   │   │   ├── CameraCapture.tsx      # Camera interface and file upload
 │   │   │   ├── AnalysisResults.tsx    # Display analysis with parts/tools/steps
 │   │   │   ├── AnalysisHistory.tsx    # Grid view of past analyses
-│   │   │   └── LoadingAnalysis.tsx    # AI processing loading state
+│   │   │   └── LoadingAnalysis.tsx    # Interactive loading with progress & tips
 │   │   ├── pages/
 │   │   │   └── Home.tsx               # Main app page with navigation
 │   │   └── index.css                  # Design tokens and utilities
