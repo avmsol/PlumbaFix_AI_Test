@@ -1,22 +1,49 @@
-import { type Analysis, type InsertAnalysis, analyses } from "@shared/schema";
+import { type Analysis, type InsertAnalysis, analyses, users, type User, type UpsertUser } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { desc } from "drizzle-orm";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 export interface IStorage {
+  // User operations - Required for Replit Auth
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  // Analysis operations
   createAnalysis(analysis: InsertAnalysis): Promise<Analysis>;
   getAnalysis(id: string): Promise<Analysis | undefined>;
   getAllAnalyses(): Promise<Analysis[]>;
+  getUserAnalyses(userId: string): Promise<Analysis[]>;
 }
 
 export class PostgresStorage implements IStorage {
+  // User operations - Required for Replit Auth
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Analysis operations
   async createAnalysis(insertAnalysis: InsertAnalysis): Promise<Analysis> {
     const id = randomUUID();
     const timestamp = new Date();
     
     await db.insert(analyses).values({
       id,
+      userId: insertAnalysis.userId,
       imageData: insertAnalysis.imageData,
       issueTitle: insertAnalysis.issueTitle,
       description: insertAnalysis.description,
@@ -41,6 +68,10 @@ export class PostgresStorage implements IStorage {
 
   async getAllAnalyses(): Promise<Analysis[]> {
     return await db.select().from(analyses).orderBy(desc(analyses.timestamp));
+  }
+
+  async getUserAnalyses(userId: string): Promise<Analysis[]> {
+    return await db.select().from(analyses).where(eq(analyses.userId, userId)).orderBy(desc(analyses.timestamp));
   }
 }
 

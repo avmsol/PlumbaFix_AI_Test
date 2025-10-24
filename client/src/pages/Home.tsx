@@ -4,9 +4,10 @@ import { CameraCapture } from "@/components/CameraCapture";
 import { AnalysisResults } from "@/components/AnalysisResults";
 import { AnalysisHistory } from "@/components/AnalysisHistory";
 import { LoadingAnalysis } from "@/components/LoadingAnalysis";
-import { Camera, History as HistoryIcon } from "lucide-react";
+import { Camera, History as HistoryIcon, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { Analysis, AnalysisResponse } from "@shared/schema";
 
@@ -121,6 +122,15 @@ export default function Home() {
               data-testid="button-nav-history"
             >
               <HistoryIcon className="w-5 h-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => window.location.href = '/api/logout'}
+              className="min-w-10 min-h-10"
+              data-testid="button-logout"
+            >
+              <LogOut className="w-5 h-5" />
             </Button>
           </div>
         </div>

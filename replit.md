@@ -4,36 +4,44 @@
 PlumbAI is a mobile-first web application that uses AI to help plumbers and DIY enthusiasts identify plumbing issues from photos and get detailed repair recommendations including required parts and tools.
 
 ## Current State
-- **Status**: MVP in development
+- **Status**: Active development with user authentication
 - **Last Updated**: October 24, 2025
 
 ## Features
 
 ### Core Features (Implemented)
-1. **Camera Interface**
+1. **User Authentication**
+   - Replit Auth integration with Google, GitHub, Apple, and email/password login
+   - Persistent user sessions with PostgreSQL storage
+   - User-specific analysis history saved to accounts
+   - Landing page with sign-in flow
+   - Secure logout functionality
+
+2. **Camera Interface**
    - Mobile-optimized camera capture with environment-facing camera preference
    - File upload alternative for existing photos
    - Image preview with retake/analyze options
    - Tips for capturing optimal photos
 
-2. **AI Analysis** (Frontend Complete)
+3. **AI Analysis**
    - OpenAI GPT-5 Vision integration for plumbing issue identification
    - Structured response with issue title, description, severity, and confidence
    - Detailed parts list with quantities and specifications
    - Tools list with usage tips
+   - Analyses linked to user accounts when authenticated
 
-3. **Results Display**
+4. **Results Display**
    - Professional diagnosis card with severity badges
    - Color-coded severity levels (low, medium, high, critical)
    - Confidence indicators
    - Organized parts and tools sections
    - Mobile-optimized card layouts
 
-4. **Analysis History**
-   - Grid view of past analyses with PostgreSQL persistence
+5. **Analysis History**
+   - User-specific history grid with PostgreSQL persistence
    - Thumbnail previews with dates
    - Quick access to previous diagnoses
-   - Analysis data persists across server restarts
+   - Analysis data persists across server restarts and devices
    - Parts and tools stored as structured JSONB data
 
 ## Technical Stack

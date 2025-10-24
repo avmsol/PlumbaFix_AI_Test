@@ -3,11 +3,26 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { analyzePlumbingImage } from "./openai";
 import { analysisResponseSchema } from "@shared/schema";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Analyze plumbing image endpoint
-  app.post("/api/analyze", async (req, res) => {
+  // Setup Replit Auth
+  await setupAuth(app);
+
+  // Auth route - Get current user
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+  // Analyze plumbing image endpoint (works for both authenticated and anonymous users)
+  app.post("/api/analyze", async (req: any, res) => {
     try {
       const { imageData } = req.body;
 
@@ -30,8 +45,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate the response structure
       const validatedResult = analysisResponseSchema.parse(analysisResult);
 
+      // Get userId if user is authenticated (optional)
+      const userId = req.isAuthenticated() ? req.user.claims.sub : null;
+
       // Store the analysis in database with parts and tools as structured data
       const savedAnalysis = await storage.createAnalysis({
+        userId,
         imageData,
         issueTitle: validatedResult.issueTitle,
         description: validatedResult.description,
@@ -60,10 +79,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get all analyses
-  app.get("/api/analyses", async (_req, res) => {
+  // Get all analyses (user-specific if authenticated, all if anonymous)
+  app.get("/api/analyses", async (req: any, res) => {
     try {
-      const analyses = await storage.getAllAnalyses();
+      let analyses;
+      if (req.isAuthenticated()) {
+        const userId = req.user.claims.sub;
+        analyses = await storage.getUserAnalyses(userId);
+      } else {
+        analyses = await storage.getAllAnalyses();
+      }
       res.json(analyses);
     } catch (error) {
       console.error("Get analyses error:", error);
