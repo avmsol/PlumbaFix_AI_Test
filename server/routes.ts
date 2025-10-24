@@ -69,6 +69,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         confidence: validatedResult.confidence,
         parts: validatedResult.parts,
         tools: validatedResult.tools,
+        repairSteps: validatedResult.repairSteps,
         timestamp: new Date(),
       });
 
