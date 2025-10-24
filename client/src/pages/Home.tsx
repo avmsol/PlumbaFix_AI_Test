@@ -40,6 +40,7 @@ export default function Home() {
           confidence: savedAnalysis.confidence as "low" | "medium" | "high",
           parts: Array.isArray(savedAnalysis.parts) ? savedAnalysis.parts : JSON.parse(savedAnalysis.parts as string),
           tools: Array.isArray(savedAnalysis.tools) ? savedAnalysis.tools : JSON.parse(savedAnalysis.tools as string),
+          repairSteps: Array.isArray(savedAnalysis.repairSteps) ? savedAnalysis.repairSteps : (savedAnalysis.repairSteps ? JSON.parse(savedAnalysis.repairSteps as string) : []),
         },
         imageData: savedAnalysis.imageData,
       };
@@ -80,6 +81,9 @@ export default function Home() {
       const tools = typeof analysis.tools === 'string' 
         ? JSON.parse(analysis.tools) 
         : Array.isArray(analysis.tools) ? analysis.tools : [];
+      const repairSteps = typeof analysis.repairSteps === 'string' 
+        ? JSON.parse(analysis.repairSteps) 
+        : Array.isArray(analysis.repairSteps) ? analysis.repairSteps : [];
       
       setCurrentAnalysis({
         response: {
@@ -89,6 +93,7 @@ export default function Home() {
           confidence: analysis.confidence as "low" | "medium" | "high",
           parts,
           tools,
+          repairSteps,
         },
         imageData: analysis.imageData,
       });
