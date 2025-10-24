@@ -20,6 +20,7 @@ export default function Home() {
     response: AnalysisResponse;
     imageData: string;
   } | null>(null);
+  const [isAnalysisComplete, setIsAnalysisComplete] = useState(false);
   const { toast } = useToast();
 
   const { data: history = [], isLoading: isLoadingHistory } = useQuery<Analysis[]>({
@@ -28,6 +29,7 @@ export default function Home() {
 
   const analyzeMutation = useMutation({
     mutationFn: async (imageData: string) => {
+      setIsAnalysisComplete(false);
       const res = await apiRequest("POST", "/api/analyze", { imageData });
       const savedAnalysis = await res.json() as Analysis;
       
@@ -46,15 +48,20 @@ export default function Home() {
       };
     },
     onSuccess: (data) => {
-      setCurrentAnalysis(data);
-      setViewMode("results");
-      queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
-      toast({
-        title: "Analysis Complete",
-        description: "Your plumbing issue has been successfully analyzed.",
-      });
+      setIsAnalysisComplete(true);
+      // Small delay to show 100% completion before transitioning
+      setTimeout(() => {
+        setCurrentAnalysis(data);
+        setViewMode("results");
+        queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
+        toast({
+          title: "Analysis Complete",
+          description: "Your plumbing issue has been successfully analyzed.",
+        });
+      }, 800);
     },
     onError: (error: Error) => {
+      setIsAnalysisComplete(false);
       toast({
         title: "Analysis Failed",
         description: error.message || "Failed to analyze the image. Please try again.",
@@ -157,7 +164,7 @@ export default function Home() {
 
       <main className="flex-1 overflow-auto">
         <div className="max-w-4xl mx-auto px-4 py-6">
-          {analyzeMutation.isPending && <LoadingAnalysis />}
+          {analyzeMutation.isPending && <LoadingAnalysis isComplete={isAnalysisComplete} />}
 
           {viewMode === "capture" && !currentAnalysis && (
             <CameraCapture onImageCapture={handleImageCapture} />

@@ -15,29 +15,40 @@ const PLUMBING_TIPS = [
   "Avoid chemical drain cleaners - they can corrode pipes and reduce their lifespan by years.",
 ];
 
-export function LoadingAnalysis() {
+interface LoadingAnalysisProps {
+  isComplete?: boolean;
+}
+
+export function LoadingAnalysis({ isComplete = false }: LoadingAnalysisProps) {
   const [progress, setProgress] = useState(0);
   const [currentTipIndex, setCurrentTipIndex] = useState(0);
 
-  // Animate progress from 0 to 95% (never quite complete until done)
+  // Animate progress from 0 to 92% (leave room for completion jump)
   useEffect(() => {
-    const duration = 8000; // 8 seconds to reach 95%
+    if (isComplete) {
+      // Jump to 100% when complete
+      setProgress(100);
+      return;
+    }
+
+    const duration = 10000; // 10 seconds to reach 92%
     const steps = 100;
-    const increment = 95 / steps;
+    const targetProgress = 92;
+    const increment = targetProgress / steps;
     const interval = duration / steps;
 
     const timer = setInterval(() => {
       setProgress((prev) => {
-        if (prev >= 95) {
+        if (prev >= targetProgress) {
           clearInterval(timer);
-          return 95;
+          return targetProgress;
         }
-        return Math.min(prev + increment, 95);
+        return Math.min(prev + increment, targetProgress);
       });
     }, interval);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [isComplete]);
 
   // Rotate tips every 4 seconds
   useEffect(() => {
@@ -59,9 +70,13 @@ export function LoadingAnalysis() {
         </div>
         
         <div className="space-y-2">
-          <h2 className="text-xl font-bold">Analyzing Your Plumbing Issue</h2>
+          <h2 className="text-xl font-bold">
+            {isComplete ? "Analysis Complete!" : "Analyzing Your Plumbing Issue"}
+          </h2>
           <p className="text-sm text-muted-foreground">
-            AI is examining the image and identifying the problem...
+            {isComplete 
+              ? "Processing results..." 
+              : "AI is examining the image and identifying the problem..."}
           </p>
         </div>
 
@@ -75,7 +90,9 @@ export function LoadingAnalysis() {
           </div>
           <div className="h-2 bg-muted rounded-full overflow-hidden">
             <div 
-              className="h-full bg-primary rounded-full transition-all duration-300 ease-out"
+              className={`h-full bg-primary rounded-full transition-all ${
+                isComplete ? 'duration-500' : 'duration-300'
+              } ease-out`}
               style={{ width: `${progress}%` }}
             />
           </div>
