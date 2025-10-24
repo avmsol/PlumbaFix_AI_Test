@@ -34,6 +34,10 @@ const severityConfig = {
 };
 
 export function AnalysisResults({ analysis, imageData, onNewAnalysis }: AnalysisResultsProps) {
+  console.log("AnalysisResults - Full analysis object:", analysis);
+  console.log("AnalysisResults - repairSteps:", analysis.repairSteps);
+  console.log("AnalysisResults - repairSteps length:", analysis.repairSteps?.length);
+  
   // Fallback to medium if severity is invalid or undefined
   const severity = (analysis.severity && severityConfig[analysis.severity]) 
     ? analysis.severity 
