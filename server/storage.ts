@@ -138,6 +138,8 @@ export class PostgresStorage implements IStorage {
       .values({
         id,
         ...plumberData,
+        verificationStatus: "approved", // Auto-approve for MVP
+        availabilityStatus: "available", // Available by default
       })
       .returning();
     return plumber;
