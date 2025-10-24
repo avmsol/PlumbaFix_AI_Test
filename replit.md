@@ -261,6 +261,39 @@ Gets the current authenticated user's information.
 - `VITE_AUTH0_CLIENT_ID`: Auth0 application client ID
 - `VITE_AUTH0_AUDIENCE`: Auth0 API identifier
 
+### Development Mode (Optional)
+- `DEV_MODE=true`: Backend bypass for Auth0 JWT validation
+- `VITE_DEV_MODE=true`: Frontend bypass for Auth0 authentication
+
+**Development Mode Testing**
+
+For easier testing without Auth0 login, enable dev mode in `.env.local`:
+```
+DEV_MODE=true
+VITE_DEV_MODE=true
+```
+
+When enabled:
+- ✅ Skips Auth0 authentication flow completely
+- ✅ Uses mock user: Dev User (dev@plumbafix.local)
+- ✅ All API endpoints accessible without JWT tokens
+- ✅ Analysis history saved to mock user ID: dev-user-123
+- ⚠️ **IMPORTANT**: Only for local development/testing
+- ⚠️ Set both to `false` or remove before production deployment
+
+**How to Test Dev Mode:**
+1. Set `DEV_MODE=true` and `VITE_DEV_MODE=true` in `.env.local`
+2. Restart the application
+3. **Clear browser cache** or use **incognito window**
+4. Navigate to app → Goes directly to Home (no login required)
+5. Upload image → Analyze → See interactive loading screen
+6. View results and history (all saved to dev user)
+
+**To Disable Dev Mode:**
+1. Set both variables to `false` or remove them from `.env.local`
+2. Restart the application
+3. Normal Auth0 authentication resumes
+
 ## Development Guidelines
 
 ### Camera Implementation
