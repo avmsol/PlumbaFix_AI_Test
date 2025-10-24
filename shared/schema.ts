@@ -21,6 +21,12 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  role: varchar("role").default("customer"), // customer, plumber, admin
+  phoneNumber: varchar("phone_number"),
+  address: text("address"),
+  city: varchar("city"),
+  state: varchar("state"),
+  zipCode: varchar("zip_code"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -81,3 +87,98 @@ export const analysisResponseSchema = z.object({
 });
 
 export type AnalysisResponse = z.infer<typeof analysisResponseSchema>;
+
+// Plumber profile table
+export const plumbers = pgTable("plumbers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  businessName: varchar("business_name"),
+  bio: text("bio"),
+  yearsExperience: varchar("years_experience"),
+  licenseNumber: varchar("license_number"),
+  insuranceVerified: varchar("insurance_verified").default("false"),
+  hourlyRate: varchar("hourly_rate"),
+  emergencyRate: varchar("emergency_rate"),
+  serviceRadius: varchar("service_radius").default("25"), // miles
+  serviceCity: varchar("service_city"),
+  serviceState: varchar("service_state"),
+  serviceZipCodes: text("service_zip_codes"), // comma-separated
+  specialties: text("specialties"), // comma-separated
+  verificationStatus: varchar("verification_status").default("pending"), // pending, approved, rejected
+  averageRating: varchar("average_rating").default("0"),
+  totalReviews: varchar("total_reviews").default("0"),
+  availabilityStatus: varchar("availability_status").default("available"), // available, busy, unavailable
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertPlumberSchema = createInsertSchema(plumbers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertPlumber = z.infer<typeof insertPlumberSchema>;
+export type Plumber = typeof plumbers.$inferSelect;
+
+// Service categories
+export const serviceCategories = pgTable("service_categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  icon: varchar("icon"),
+  isEmergency: varchar("is_emergency").default("false"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type ServiceCategory = typeof serviceCategories.$inferSelect;
+
+// Bookings table
+export const bookings = pgTable("bookings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  customerId: varchar("customer_id").references(() => users.id).notNull(),
+  plumberId: varchar("plumber_id").references(() => plumbers.id).notNull(),
+  analysisId: varchar("analysis_id").references(() => analyses.id), // Optional: link to AI diagnosis
+  serviceCategoryId: varchar("service_category_id").references(() => serviceCategories.id),
+  status: varchar("status").default("pending"), // pending, accepted, in-progress, completed, cancelled
+  scheduledDate: timestamp("scheduled_date"),
+  scheduledTime: varchar("scheduled_time"),
+  completedAt: timestamp("completed_at"),
+  issueDescription: text("issue_description").notNull(),
+  serviceAddress: text("service_address").notNull(),
+  city: varchar("city"),
+  state: varchar("state"),
+  zipCode: varchar("zip_code"),
+  contactPhone: varchar("contact_phone"),
+  estimatedCost: varchar("estimated_cost"),
+  finalCost: varchar("final_cost"),
+  paymentMethod: varchar("payment_method").default("cash"), // cash, card (for future Stripe integration)
+  paymentStatus: varchar("payment_status").default("pending"), // pending, paid, failed
+  customerNotes: text("customer_notes"),
+  plumberNotes: text("plumber_notes"),
+  cancellationReason: text("cancellation_reason"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertBookingSchema = createInsertSchema(bookings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertBooking = z.infer<typeof insertBookingSchema>;
+export type Booking = typeof bookings.$inferSelect;
+
+// Booking status updates (audit trail)
+export const bookingStatusUpdates = pgTable("booking_status_updates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  bookingId: varchar("booking_id").references(() => bookings.id).notNull(),
+  oldStatus: varchar("old_status"),
+  newStatus: varchar("new_status").notNull(),
+  updatedBy: varchar("updated_by").references(() => users.id).notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type BookingStatusUpdate = typeof bookingStatusUpdates.$inferSelect;
