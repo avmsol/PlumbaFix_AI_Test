@@ -51,6 +51,7 @@ export class PostgresStorage implements IStorage {
       confidence: insertAnalysis.confidence,
       parts: insertAnalysis.parts as any,
       tools: insertAnalysis.tools as any,
+      repairSteps: insertAnalysis.repairSteps as any,
       timestamp,
     });
     
