@@ -134,36 +134,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Delete analysis by ID (protected - must be owned by user)
-  app.delete("/api/analyses/:id", checkJwt, isAuthenticated, async (req: any, res) => {
-    try {
-      const { id } = req.params;
-      const userId = getUserId(req);
-      const analysis = await storage.getAnalysis(id);
-
-      if (!analysis) {
-        return res.status(404).json({ 
-          message: "Analysis not found" 
-        });
-      }
-
-      // Ensure the analysis belongs to the requesting user
-      if (analysis.userId !== userId) {
-        return res.status(403).json({ 
-          message: "Access denied" 
-        });
-      }
-
-      await storage.deleteAnalysis(id);
-      res.json({ message: "Analysis deleted successfully" });
-    } catch (error) {
-      console.error("Delete analysis error:", error);
-      res.status(500).json({ 
-        message: "Failed to delete analysis" 
-      });
-    }
-  });
-
   const httpServer = createServer(app);
 
   return httpServer;
