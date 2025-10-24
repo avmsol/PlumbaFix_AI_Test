@@ -134,7 +134,10 @@ export default function Home() {
             <Button
               variant={viewMode === "capture" ? "default" : "ghost"}
               size="icon"
-              onClick={() => setViewMode("capture")}
+              onClick={() => {
+                setCurrentAnalysis(null);
+                setViewMode("capture");
+              }}
               className="min-w-10 min-h-10"
               data-testid="button-nav-camera"
             >
