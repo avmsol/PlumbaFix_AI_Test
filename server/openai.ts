@@ -50,10 +50,14 @@ Your response MUST be valid JSON in exactly this format:
     }
   ],
   "repairSteps": [
-    "Step 1: Turn off water supply - Locate the shutoff valve and turn clockwise until fully closed",
-    "Step 2: Drain remaining water - Open faucet to release pressure and drain pipes",
-    "Step 3: Remove damaged component - Use wrench to loosen connections",
-    "etc..."
+    "Turn off the water supply at the shutoff valve beneath the sink or at the main line",
+    "Place a bucket under the P-trap to catch any remaining water",
+    "Use channel-lock pliers to loosen the slip nuts connecting the P-trap to the drain pipes",
+    "Remove the old P-trap and clean the connection points of any debris or old putty",
+    "Apply PTFE tape to the threads of the new connections if using threaded fittings",
+    "Install the new P-trap, ensuring proper alignment with the drain and tailpiece",
+    "Hand-tighten the slip nuts, then use pliers to snug them an additional 1/4 turn",
+    "Turn the water back on and check for leaks while running water for 2-3 minutes"
   ]
 }
 
@@ -61,8 +65,10 @@ Guidelines:
 - Be specific with part names, sizes, and materials
 - Include 2-5 parts typically needed for the repair
 - Include 3-6 common tools needed
-- Provide 5-8 clear, sequential repair steps in plain language
-- Each repair step should be actionable and include safety considerations
+- **CRITICAL: You MUST provide exactly 5-8 clear, sequential repair steps** - This field is required and cannot be empty
+- Each repair step should be a complete sentence describing one actionable task
+- Include safety considerations in the steps (turn off water, use protective gear, etc.)
+- Steps should be in logical order from preparation to completion
 - Severity: critical=immediate danger/flooding, high=major leak/damage, medium=functional issue, low=preventive/cosmetic
 - Confidence: high=clearly visible issue, medium=likely diagnosis, low=hard to see details
 - If the image doesn't show a plumbing issue, still provide helpful analysis of what you can see
@@ -97,7 +103,9 @@ Respond ONLY with the JSON object, no additional text.`;
       throw new Error("No response from AI");
     }
 
+    console.log("OpenAI raw response:", content);
     const result = JSON.parse(content) as PlumbingAnalysisResult;
+    console.log("Parsed result repairSteps:", result.repairSteps);
 
     // Validate and ensure required fields exist
     if (!result.issueTitle || !result.description) {
