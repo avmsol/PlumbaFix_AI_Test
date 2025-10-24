@@ -1,0 +1,58 @@
+{
+  "date": "2025-10-24T12:34:33.029Z",
+  "type": "f",
+  "description": "Callback URL mismatch. https://efdd10c0-0e5b-4fbc-bde8-df784c37ab71-00-1in1ob5a9bdh9.janeway.replit.dev is not in the list of allowed callback URLs",
+  "connection_id": "",
+  "client_id": "UwtYSQhsqa2jDCrk48BUBGZ3crYsihsC",
+  "ip": "2409:4081:1ccf:cab4:f98d:a11b:91c:cfdb",
+  "user_agent": "Chrome 141.0.0 / Mac OS X 10.15.7",
+  "details": {
+    "body": {},
+    "qs": {
+      "client_id": "UwtYSQhsqa2jDCrk48BUBGZ3crYsihsC",
+      "scope": "openid profile email",
+      "redirect_uri": "https://efdd10c0-0e5b-4fbc-bde8-df784c37ab71-00-1in1ob5a9bdh9.janeway.replit.dev",
+      "audience": "https://api.plumbafix.avmsolution.in",
+      "response_type": "code",
+      "response_mode": "query",
+      "state": "********************************************************Lg==",
+      "nonce": "ak5DMkF4djNOMDR4RVA5T0w4bG9vNEotb3diR1Z1YzJ4Mnl1VnBJQVBtNA==",
+      "code_challenge": "I9-mbiahmS7gtkxCIGNRp8AsdX7OLFq-t4NehQyQZW0",
+      "code_challenge_method": "S256",
+      "auth0Client": "eyJuYW1lIjoiYXV0aDAtcmVhY3QiLCJ2ZXJzaW9uIjoiMi44LjAifQ=="
+    },
+    "error": {
+      "message": "Callback URL mismatch. https://efdd10c0-0e5b-4fbc-bde8-df784c37ab71-00-1in1ob5a9bdh9.janeway.replit.dev is not in the list of allowed callback URLs",
+      "oauthError": "Callback URL mismatch. https://efdd10c0-0e5b-4fbc-bde8-df784c37ab71-00-1in1ob5a9bdh9.janeway.replit.dev is not in the list of allowed callback URLs. Please go to 'https://manage.auth0.com/#/applications/UwtYSQhsqa2jDCrk48BUBGZ3crYsihsC/settings' and make sure you are sending the same callback url from your application.",
+      "payload": {
+        "message": "Callback URL mismatch. https://efdd10c0-0e5b-4fbc-bde8-df784c37ab71-00-1in1ob5a9bdh9.janeway.replit.dev is not in the list of allowed callback URLs",
+        "code": "unauthorized_client",
+        "status": 403,
+        "name": "CallbackMismatchError",
+        "authorized": [
+          "https://plumbafix.avmsolution.in"
+        ],
+        "attempt": "https://efdd10c0-0e5b-4fbc-bde8-df784c37ab71-00-1in1ob5a9bdh9.janeway.replit.dev",
+        "client": {
+          "clientID": "UwtYSQhsqa2jDCrk48BUBGZ3crYsihsC"
+        }
+      },
+      "type": "callback-url-mismatch"
+    }
+  },
+  "hostname": "avmsolution.us.auth0.com",
+  "auth0_client": {
+    "name": "auth0-react",
+    "version": "2.8.0"
+  },
+  "$event_schema": {
+    "version": "1.0.0"
+  },
+  "environment_name": "prod-us-5",
+  "log_id": "90020251024123433155968000000000000001223372037556466440",
+  "tenant_name": "avmsolution",
+  "_id": "90020251024123433155968000000000000001223372037556466440",
+  "isMobile": false,
+  "location_info": {},
+  "id": "90020251024123433155968000000000000001223372037556466440"
+}
