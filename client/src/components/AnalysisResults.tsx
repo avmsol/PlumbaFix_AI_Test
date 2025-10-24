@@ -40,6 +40,11 @@ const confidenceConfig = {
 };
 
 export function AnalysisResults({ analysis, imageData, onNewAnalysis }: AnalysisResultsProps) {
+  // Debug: Log the analysis data
+  console.log("AnalysisResults received:", analysis);
+  console.log("issueTitle:", analysis.issueTitle);
+  console.log("description:", analysis.description);
+  
   // Fallback to medium if severity is invalid or undefined
   const severity = (analysis.severity && severityConfig[analysis.severity]) 
     ? analysis.severity 
@@ -65,8 +70,8 @@ export function AnalysisResults({ analysis, imageData, onNewAnalysis }: Analysis
       <Card className="p-6 space-y-4 shadow-lg">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 space-y-2">
-            <h1 className="text-2xl font-bold leading-tight" data-testid="text-issue-title">
-              {analysis.issueTitle}
+            <h1 className="text-2xl font-bold leading-tight text-foreground" data-testid="text-issue-title">
+              {analysis.issueTitle || "No title available"}
             </h1>
             <div className="flex items-center gap-2 text-sm">
               <span className={confidenceConfig[confidence].color} data-testid="text-confidence">
@@ -86,8 +91,8 @@ export function AnalysisResults({ analysis, imageData, onNewAnalysis }: Analysis
           </Badge>
         </div>
 
-        <p className="text-base leading-relaxed" data-testid="text-description">
-          {analysis.description}
+        <p className="text-base leading-relaxed text-foreground" data-testid="text-description">
+          {analysis.description || "No description available"}
         </p>
       </Card>
 
