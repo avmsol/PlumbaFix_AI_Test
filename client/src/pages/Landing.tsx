@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Camera, Wrench, Clock, Shield } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Landing() {
+  const { loginWithRedirect } = useAuth();
+  
   const features = [
     {
       icon: Camera,
@@ -45,7 +48,7 @@ export default function Landing() {
             <Button 
               size="lg" 
               className="text-lg px-8 h-14"
-              onClick={() => window.location.href = '/api/login'}
+              onClick={() => loginWithRedirect()}
               data-testid="button-login"
             >
               Get Started

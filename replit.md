@@ -11,8 +11,8 @@ PlumbaFix is a mobile-first web application that uses AI to help plumbers and DI
 
 ### Core Features (Implemented)
 1. **User Authentication**
-   - Replit Auth integration with Google, GitHub, Apple, and email/password login
-   - Persistent user sessions with PostgreSQL storage
+   - Auth0 integration with Google, GitHub, Apple, and email/password login
+   - JWT-based authentication with secure token validation
    - User-specific analysis history saved to accounts
    - Landing page with sign-in flow
    - Secure logout functionality
@@ -56,6 +56,7 @@ PlumbaFix is a mobile-first web application that uses AI to help plumbers and DI
 
 ### Backend
 - **Runtime**: Node.js with Express
+- **Authentication**: Auth0 with JWT validation (express-oauth2-jwt-bearer)
 - **AI**: OpenAI GPT-5 Vision API
 - **Database**: PostgreSQL (Neon) with Drizzle ORM
 - **Storage**: Persistent database storage for analysis history
@@ -179,8 +180,17 @@ Array<{
 4. Can return to camera for new analysis
 
 ## Environment Variables
+
+### Backend
 - `OPENAI_API_KEY`: Required for AI image analysis
-- `SESSION_SECRET`: For session management (if needed)
+- `AUTH0_DOMAIN`: Auth0 tenant domain (e.g., avmsolution.us.auth0.com)
+- `AUTH0_AUDIENCE`: Auth0 API identifier
+- `DATABASE_URL`: PostgreSQL connection string
+
+### Frontend (Vite)
+- `VITE_AUTH0_DOMAIN`: Auth0 tenant domain
+- `VITE_AUTH0_CLIENT_ID`: Auth0 application client ID
+- `VITE_AUTH0_AUDIENCE`: Auth0 API identifier
 
 ## Development Guidelines
 

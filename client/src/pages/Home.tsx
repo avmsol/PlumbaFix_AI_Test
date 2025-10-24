@@ -14,6 +14,7 @@ import type { Analysis, AnalysisResponse } from "@shared/schema";
 type ViewMode = "capture" | "results" | "history";
 
 export default function Home() {
+  const { logout } = useAuth();
   const [viewMode, setViewMode] = useState<ViewMode>("capture");
   const [currentAnalysis, setCurrentAnalysis] = useState<{
     response: AnalysisResponse;
@@ -127,7 +128,7 @@ export default function Home() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => window.location.href = '/api/logout'}
+              onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
               className="min-w-10 min-h-10"
               data-testid="button-logout"
             >
