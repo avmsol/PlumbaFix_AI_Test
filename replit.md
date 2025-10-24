@@ -1,15 +1,16 @@
 # PlumbaFix - AI-Powered Plumbing Repair Assistant
 
 ## Overview
-PlumbaFix is a mobile-first web application that uses AI to help plumbers and DIY enthusiasts identify plumbing issues from photos and get detailed repair recommendations including required parts and tools.
+PlumbaFix is a mobile-first web application that uses AI to help plumbers and DIY enthusiasts identify plumbing issues from photos and get detailed repair recommendations including required parts, tools, and step-by-step repair instructions.
 
 ## Current State
-- **Status**: Active development with user authentication
+- **Status**: ✅ Fully functional - Ready for deployment
 - **Last Updated**: October 24, 2025
+- **Deployment URL**: plumbafix.avmsolution.in
 
 ## Features
 
-### Core Features (Implemented)
+### Core Features (Fully Implemented ✅)
 1. **User Authentication**
    - Auth0 integration with Google, GitHub, Apple, and email/password login
    - JWT-based authentication with secure token validation
@@ -28,7 +29,7 @@ PlumbaFix is a mobile-first web application that uses AI to help plumbers and DI
    - Structured response with issue title, description, severity, and confidence
    - Detailed parts list with quantities and specifications
    - Tools list with usage tips
-   - Step-by-step repair guide with sequential instructions
+   - **Step-by-step repair guide** with 5-8 sequential actionable instructions
    - Analyses linked to user accounts when authenticated
 
 4. **Results Display**
@@ -36,15 +37,16 @@ PlumbaFix is a mobile-first web application that uses AI to help plumbers and DI
    - Color-coded severity levels (low, medium, high, critical)
    - Confidence indicators
    - Organized parts and tools sections
-   - Step-by-step repair guide with numbered instructions
+   - **Step-by-Step Repair Guide section** with numbered instructions
    - Mobile-optimized card layouts
+   - Proper parsing of JSONB data from PostgreSQL
 
 5. **Analysis History**
    - User-specific history grid with PostgreSQL persistence
    - Thumbnail previews with dates
    - Quick access to previous diagnoses
    - Analysis data persists across server restarts and devices
-   - Parts and tools stored as structured JSONB data
+   - Parts, tools, and **repair steps** stored as structured JSONB data
 
 ## Technical Stack
 
@@ -71,7 +73,7 @@ PlumbaFix is a mobile-first web application that uses AI to help plumbers and DI
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── CameraCapture.tsx      # Camera interface and file upload
-│   │   │   ├── AnalysisResults.tsx    # Display analysis with parts/tools
+│   │   │   ├── AnalysisResults.tsx    # Display analysis with parts/tools/steps
 │   │   │   ├── AnalysisHistory.tsx    # Grid view of past analyses
 │   │   │   └── LoadingAnalysis.tsx    # AI processing loading state
 │   │   ├── pages/
@@ -86,10 +88,12 @@ PlumbaFix is a mobile-first web application that uses AI to help plumbers and DI
     └── schema.ts                      # TypeScript types and Zod schemas
 ```
 
-## API Endpoints (To Be Implemented)
+## API Endpoints (Implemented ✅)
 
 ### POST /api/analyze
-Analyzes a plumbing issue from an uploaded image.
+Analyzes a plumbing issue from an uploaded image using OpenAI GPT-5 Vision.
+
+**Authentication**: Required (JWT token)
 
 **Request Body:**
 ```typescript
@@ -101,6 +105,9 @@ Analyzes a plumbing issue from an uploaded image.
 **Response:**
 ```typescript
 {
+  id: string;
+  userId: string;
+  imageData: string;
   issueTitle: string;
   description: string;
   severity: 'low' | 'medium' | 'high' | 'critical';
@@ -115,24 +122,73 @@ Analyzes a plumbing issue from an uploaded image.
     name: string;
     usageTip: string;
   }>;
-  repairSteps: string[];
+  repairSteps: string[]; // 5-8 sequential repair instructions
+  timestamp: Date;
 }
 ```
 
 ### GET /api/analyses
-Retrieves all past analyses.
+Retrieves all past analyses for the authenticated user.
+
+**Authentication**: Required (JWT token)
 
 **Response:**
 ```typescript
 Array<{
   id: string;
+  userId: string;
   imageData: string;
   issueTitle: string;
   description: string;
   severity: string;
   confidence: string;
+  parts: Part[]; // JSONB
+  tools: Tool[]; // JSONB
+  repairSteps: string[]; // JSONB
   timestamp: Date;
 }>
+```
+
+### GET /api/analyses/:id
+Retrieves a single analysis by ID (must be owned by authenticated user).
+
+**Authentication**: Required (JWT token)
+
+### GET /api/auth/user
+Gets the current authenticated user's information.
+
+**Authentication**: Required (JWT token)
+
+## Database Schema
+
+### Users Table
+```typescript
+{
+  id: varchar (primary key) // Auth0 user ID
+  email: varchar (nullable)
+  firstName: varchar (nullable)
+  lastName: varchar (nullable)
+  profileImageUrl: text (nullable)
+  createdAt: timestamp
+  updatedAt: timestamp
+}
+```
+
+### Analyses Table
+```typescript
+{
+  id: varchar (primary key, UUID)
+  userId: varchar (foreign key -> users.id)
+  imageData: text (base64 image)
+  issueTitle: text
+  description: text
+  severity: text
+  confidence: text
+  parts: jsonb (Part[])
+  tools: jsonb (Tool[])
+  repairSteps: jsonb (string[]) // 5-8 repair steps
+  timestamp: timestamp
+}
 ```
 
 ## Design System
@@ -163,23 +219,25 @@ Array<{
 - Image preview modal with action buttons
 - Severity badges with icons
 - Parts cards with quantity indicators
-- Tools list with icon placeholders
+- Tools list with usage tips
+- Step-by-step repair guide with numbered list
 - History grid (2 columns mobile, 3 columns tablet)
 
 ## User Workflows
 
 ### Primary Flow: Analyze New Issue
-1. User opens app → Camera capture screen
-2. User captures photo or uploads existing image
-3. User previews image → Clicks "Analyze"
-4. AI processes image (loading state shown)
-5. Results displayed with parts and tools
-6. Analysis saved to history
+1. User signs in with Auth0 (Google, GitHub, Apple, or email)
+2. User opens app → Camera capture screen
+3. User captures photo or uploads existing image
+4. User previews image → Clicks "Analyze"
+5. AI processes image with OpenAI GPT-5 Vision (loading state shown)
+6. Results displayed with diagnosis, parts, tools, and repair steps
+7. Analysis saved to PostgreSQL database linked to user account
 
 ### Secondary Flow: View History
 1. User clicks history icon in header
-2. Grid of past analyses shown
-3. User taps thumbnail to view full analysis
+2. Grid of past analyses shown with thumbnails
+3. User taps thumbnail to view full analysis with all details
 4. Can return to camera for new analysis
 
 ## Environment Variables
@@ -188,7 +246,8 @@ Array<{
 - `OPENAI_API_KEY`: Required for AI image analysis
 - `AUTH0_DOMAIN`: Auth0 tenant domain (e.g., avmsolution.us.auth0.com)
 - `AUTH0_AUDIENCE`: Auth0 API identifier
-- `DATABASE_URL`: PostgreSQL connection string
+- `DATABASE_URL`: PostgreSQL connection string (Neon)
+- `SESSION_SECRET`: Session encryption key
 
 ### Frontend (Vite)
 - `VITE_AUTH0_DOMAIN`: Auth0 tenant domain
@@ -204,10 +263,17 @@ Array<{
 - Use high-quality capture settings (1920x1080 ideal)
 
 ### AI Analysis
-- Use GPT-5 model (latest, released August 2025)
-- Request structured JSON responses
+- Use GPT-5 model (gpt-4o, latest released August 2025)
+- Request structured JSON responses with specific format
+- Generate 5-8 detailed, actionable repair steps
 - Set appropriate token limits (8192 default)
 - Handle API errors with user-friendly messages
+
+### Database Operations
+- Use Drizzle ORM for all queries
+- Store complex data (parts, tools, repairSteps) as JSONB
+- Frontend must parse JSONB arrays when displaying
+- Always check if data is already an array or needs JSON.parse()
 
 ### Mobile Optimization
 - Fixed positioning for camera/header
@@ -216,11 +282,22 @@ Array<{
 - Touch-friendly button sizes
 - No zoom on inputs (viewport meta)
 
-## Next Steps
-1. Implement backend OpenAI integration
-2. Create API endpoints for analysis and history
-3. Implement in-memory storage for analyses
-4. Connect frontend to backend
-5. Add error handling and loading states
-6. Test end-to-end flows
-7. Polish UI interactions and transitions
+## Known Issues & Solutions
+
+### Issue: Repair Steps Not Displaying
+**Cause**: Frontend not parsing `repairSteps` from API response
+**Solution**: Added `repairSteps` to both new analysis mutation and history item handler in `Home.tsx`
+
+### Issue: Database Migration Data Loss
+**Cause**: Using `npm run db:push --force` without backing up data
+**Prevention**: Always export data before schema changes, or use development database
+
+## Deployment Checklist
+- ✅ Auth0 authentication configured
+- ✅ OpenAI API key configured
+- ✅ PostgreSQL database connected (Neon)
+- ✅ All features tested and working
+- ✅ Mobile-responsive design
+- ✅ Error handling implemented
+- ✅ Step-by-step repair guide feature complete
+- 🚀 Ready to publish to plumbafix.avmsolution.in
