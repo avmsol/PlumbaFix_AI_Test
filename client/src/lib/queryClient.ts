@@ -1,5 +1,7 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
+const DEV_MODE = import.meta.env.VITE_DEV_MODE === 'true';
+
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
@@ -15,6 +17,11 @@ export function setAccessTokenGetter(getter: () => Promise<string>) {
 }
 
 async function getAuthHeaders(): Promise<HeadersInit> {
+  // Skip auth headers in dev mode
+  if (DEV_MODE) {
+    return {};
+  }
+
   if (getAccessToken) {
     try {
       const token = await getAccessToken();

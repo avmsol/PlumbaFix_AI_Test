@@ -2,6 +2,18 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import { useQuery } from "@tanstack/react-query";
 
+// Development mode bypass - set to true to skip Auth0 login
+const DEV_MODE = import.meta.env.VITE_DEV_MODE === 'true';
+
+// Mock user for development testing
+const DEV_USER = {
+  id: 'dev-user-123',
+  email: 'dev@plumbafix.local',
+  firstName: 'Dev',
+  lastName: 'User',
+  profileImageUrl: null,
+};
+
 export function useAuth() {
   const { 
     isAuthenticated: auth0Authenticated, 
@@ -9,8 +21,20 @@ export function useAuth() {
     user: auth0User, 
     getAccessTokenSilently,
     loginWithRedirect,
-    logout
+    logout: auth0Logout
   } = useAuth0();
+
+  // Dev mode bypass
+  if (DEV_MODE) {
+    return {
+      user: DEV_USER,
+      isLoading: false,
+      isAuthenticated: true,
+      getAccessTokenSilently: async () => 'dev-token',
+      loginWithRedirect: async () => {},
+      logout: () => {},
+    };
+  }
 
   // Only fetch user data from DB if authenticated with Auth0
   // Uses the default queryFn which will automatically include the access token
@@ -26,6 +50,6 @@ export function useAuth() {
     isAuthenticated: auth0Authenticated,
     getAccessTokenSilently,
     loginWithRedirect,
-    logout,
+    logout: auth0Logout,
   };
 }
