@@ -10,8 +10,8 @@ export const analyses = pgTable("analyses", {
   description: text("description").notNull(),
   severity: text("severity").notNull(),
   confidence: text("confidence").notNull(),
-  parts: text("parts").notNull(), // JSON string
-  tools: text("tools").notNull(), // JSON string
+  parts: jsonb("parts").notNull().$type<Part[]>(),
+  tools: jsonb("tools").notNull().$type<Tool[]>(),
   timestamp: timestamp("timestamp").notNull(),
 });
 

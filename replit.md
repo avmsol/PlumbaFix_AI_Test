@@ -29,11 +29,12 @@ PlumbAI is a mobile-first web application that uses AI to help plumbers and DIY 
    - Organized parts and tools sections
    - Mobile-optimized card layouts
 
-4. **Analysis History** (Frontend Complete)
-   - Grid view of past analyses
+4. **Analysis History**
+   - Grid view of past analyses with PostgreSQL persistence
    - Thumbnail previews with dates
    - Quick access to previous diagnoses
-   - In-memory storage
+   - Analysis data persists across server restarts
+   - Parts and tools stored as structured JSONB data
 
 ## Technical Stack
 
@@ -48,7 +49,8 @@ PlumbAI is a mobile-first web application that uses AI to help plumbers and DIY 
 ### Backend
 - **Runtime**: Node.js with Express
 - **AI**: OpenAI GPT-5 Vision API
-- **Storage**: In-memory (MemStorage)
+- **Database**: PostgreSQL (Neon) with Drizzle ORM
+- **Storage**: Persistent database storage for analysis history
 - **Image Processing**: Base64 encoding
 
 ## Project Structure
@@ -65,9 +67,10 @@ PlumbAI is a mobile-first web application that uses AI to help plumbers and DIY 
 │   │   │   └── Home.tsx               # Main app page with navigation
 │   │   └── index.css                  # Design tokens and utilities
 ├── server/
-│   ├── routes.ts                      # API endpoints (to be implemented)
-│   ├── storage.ts                     # In-memory data storage
-│   └── openai.ts                      # OpenAI integration (to be created)
+│   ├── routes.ts                      # API endpoints for analysis
+│   ├── storage.ts                     # PostgreSQL storage layer
+│   ├── db.ts                          # Database connection setup
+│   └── openai.ts                      # OpenAI GPT-5 Vision integration
 └── shared/
     └── schema.ts                      # TypeScript types and Zod schemas
 ```

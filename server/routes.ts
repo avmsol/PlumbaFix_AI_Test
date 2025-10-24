@@ -30,15 +30,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate the response structure
       const validatedResult = analysisResponseSchema.parse(analysisResult);
 
-      // Store the analysis in memory with parts and tools as JSON strings
+      // Store the analysis in database with parts and tools as structured data
       const savedAnalysis = await storage.createAnalysis({
         imageData,
         issueTitle: validatedResult.issueTitle,
         description: validatedResult.description,
         severity: validatedResult.severity,
         confidence: validatedResult.confidence,
-        parts: JSON.stringify(validatedResult.parts),
-        tools: JSON.stringify(validatedResult.tools),
+        parts: validatedResult.parts,
+        tools: validatedResult.tools,
         timestamp: new Date(),
       });
 
