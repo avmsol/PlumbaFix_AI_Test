@@ -19,17 +19,23 @@ export function CameraCapture({ onImageCapture }: CameraCaptureProps) {
   const startCamera = useCallback(async () => {
     try {
       setError(null);
+      console.log("Requesting camera access...");
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
       });
+      console.log("Camera access granted, stream:", mediaStream);
+      console.log("Video tracks:", mediaStream.getVideoTracks());
       setStream(mediaStream);
       setIsCameraActive(true);
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
+        console.log("Video element srcObject set");
+      } else {
+        console.error("Video ref is null");
       }
     } catch (err) {
-      setError("Unable to access camera. Please allow camera permissions or use the upload option.");
       console.error("Camera error:", err);
+      setError(`Unable to access camera: ${err instanceof Error ? err.message : 'Unknown error'}. Please allow camera permissions or use the upload option.`);
     }
   }, []);
 
