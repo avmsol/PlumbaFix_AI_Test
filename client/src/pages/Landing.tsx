@@ -31,7 +31,7 @@ export default function Landing() {
       <div className="container mx-auto px-4 py-12 md:py-20">
         <div className="text-center space-y-6 mb-16">
           <h1 className="text-4xl md:text-6xl font-bold text-primary" data-testid="heading-landing-title">
-            PlumbAI
+            PlumbaFix
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto" data-testid="text-landing-tagline">
             Precision Plumbing with Every Click

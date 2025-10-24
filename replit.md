@@ -1,7 +1,7 @@
-# PlumbAI - AI-Powered Plumbing Repair Assistant
+# PlumbaFix - AI-Powered Plumbing Repair Assistant
 
 ## Overview
-PlumbAI is a mobile-first web application that uses AI to help plumbers and DIY enthusiasts identify plumbing issues from photos and get detailed repair recommendations including required parts and tools.
+PlumbaFix is a mobile-first web application that uses AI to help plumbers and DIY enthusiasts identify plumbing issues from photos and get detailed repair recommendations including required parts and tools.
 
 ## Current State
 - **Status**: Active development with user authentication

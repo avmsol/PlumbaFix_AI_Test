@@ -100,7 +100,7 @@ export default function Home() {
             </div>
             <div>
               <h1 className="text-lg font-bold leading-tight" data-testid="text-app-title">
-                PlumbAI
+                PlumbaFix
               </h1>
               <p className="text-xs text-muted-foreground">Precision Plumbing</p>
             </div>
