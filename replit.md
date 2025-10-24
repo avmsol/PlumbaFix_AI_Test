@@ -28,6 +28,7 @@ PlumbaFix is a mobile-first web application that uses AI to help plumbers and DI
    - Structured response with issue title, description, severity, and confidence
    - Detailed parts list with quantities and specifications
    - Tools list with usage tips
+   - Step-by-step repair guide with sequential instructions
    - Analyses linked to user accounts when authenticated
 
 4. **Results Display**
@@ -35,6 +36,7 @@ PlumbaFix is a mobile-first web application that uses AI to help plumbers and DI
    - Color-coded severity levels (low, medium, high, critical)
    - Confidence indicators
    - Organized parts and tools sections
+   - Step-by-step repair guide with numbered instructions
    - Mobile-optimized card layouts
 
 5. **Analysis History**
@@ -113,6 +115,7 @@ Analyzes a plumbing issue from an uploaded image.
     name: string;
     usageTip: string;
   }>;
+  repairSteps: string[];
 }
 ```
 

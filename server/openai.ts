@@ -18,6 +18,7 @@ export interface PlumbingAnalysisResult {
     name: string;
     usageTip: string;
   }>;
+  repairSteps: string[];
 }
 
 export async function analyzePlumbingImage(base64Image: string): Promise<PlumbingAnalysisResult> {
@@ -47,6 +48,12 @@ Your response MUST be valid JSON in exactly this format:
       "name": "Tool name (e.g., 'Adjustable Wrench')",
       "usageTip": "How to use this tool for this specific repair"
     }
+  ],
+  "repairSteps": [
+    "Step 1: Turn off water supply - Locate the shutoff valve and turn clockwise until fully closed",
+    "Step 2: Drain remaining water - Open faucet to release pressure and drain pipes",
+    "Step 3: Remove damaged component - Use wrench to loosen connections",
+    "etc..."
   ]
 }
 
@@ -54,6 +61,8 @@ Guidelines:
 - Be specific with part names, sizes, and materials
 - Include 2-5 parts typically needed for the repair
 - Include 3-6 common tools needed
+- Provide 5-8 clear, sequential repair steps in plain language
+- Each repair step should be actionable and include safety considerations
 - Severity: critical=immediate danger/flooding, high=major leak/damage, medium=functional issue, low=preventive/cosmetic
 - Confidence: high=clearly visible issue, medium=likely diagnosis, low=hard to see details
 - If the image doesn't show a plumbing issue, still provide helpful analysis of what you can see
@@ -98,6 +107,7 @@ Respond ONLY with the JSON object, no additional text.`;
     // Ensure arrays exist
     result.parts = result.parts || [];
     result.tools = result.tools || [];
+    result.repairSteps = result.repairSteps || [];
 
     // Set defaults for missing fields
     result.severity = result.severity || "medium";

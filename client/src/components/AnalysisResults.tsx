@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, CheckCircle, AlertTriangle, Camera, Wrench, Package } from "lucide-react";
+import { AlertCircle, CheckCircle, AlertTriangle, Camera, Wrench, Package, ClipboardList } from "lucide-react";
 import type { AnalysisResponse } from "@shared/schema";
 
 interface AnalysisResultsProps {
@@ -145,6 +145,31 @@ export function AnalysisResults({ analysis, imageData, onNewAnalysis }: Analysis
               </Card>
             ))}
           </div>
+        </div>
+      )}
+
+      {analysis.repairSteps && analysis.repairSteps.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <ClipboardList className="w-6 h-6 text-primary" data-testid="icon-repair-steps" />
+            <h2 className="text-xl font-semibold" data-testid="heading-repair-steps">Step-by-Step Repair Guide</h2>
+          </div>
+          <Card className="p-6 space-y-4">
+            {analysis.repairSteps.map((step, index) => (
+              <div
+                key={index}
+                className="flex items-start gap-4"
+                data-testid={`div-repair-step-${index}`}
+              >
+                <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center flex-shrink-0 font-semibold text-sm">
+                  {index + 1}
+                </div>
+                <p className="text-base leading-relaxed pt-1 flex-1" data-testid={`text-repair-step-${index}`}>
+                  {step}
+                </p>
+              </div>
+            ))}
+          </Card>
         </div>
       )}
 

@@ -39,6 +39,7 @@ export const analyses = pgTable("analyses", {
   confidence: text("confidence").notNull(),
   parts: jsonb("parts").notNull().$type<Part[]>(),
   tools: jsonb("tools").notNull().$type<Tool[]>(),
+  repairSteps: jsonb("repair_steps").notNull().default(sql`'[]'::jsonb`).$type<string[]>(),
   timestamp: timestamp("timestamp").notNull(),
 });
 
@@ -76,6 +77,7 @@ export const analysisResponseSchema = z.object({
   confidence: z.enum(['low', 'medium', 'high']),
   parts: z.array(partSchema),
   tools: z.array(toolSchema),
+  repairSteps: z.array(z.string()),
 });
 
 export type AnalysisResponse = z.infer<typeof analysisResponseSchema>;
