@@ -33,28 +33,12 @@ const severityConfig = {
   },
 };
 
-const confidenceConfig = {
-  low: { label: "Low Confidence", color: "text-muted-foreground" },
-  medium: { label: "Medium Confidence", color: "text-foreground" },
-  high: { label: "High Confidence", color: "text-primary" },
-};
-
 export function AnalysisResults({ analysis, imageData, onNewAnalysis }: AnalysisResultsProps) {
-  // Debug: Log the analysis data
-  console.log("AnalysisResults received:", analysis);
-  console.log("issueTitle:", analysis.issueTitle);
-  console.log("description:", analysis.description);
-  
   // Fallback to medium if severity is invalid or undefined
   const severity = (analysis.severity && severityConfig[analysis.severity]) 
     ? analysis.severity 
     : "medium";
   const SeverityIcon = severityConfig[severity].icon;
-
-  // Fallback to medium if confidence is invalid or undefined
-  const confidence = (analysis.confidence && confidenceConfig[analysis.confidence])
-    ? analysis.confidence
-    : "medium";
 
   return (
     <div className="space-y-6 pb-6">
@@ -69,15 +53,10 @@ export function AnalysisResults({ analysis, imageData, onNewAnalysis }: Analysis
 
       <Card className="p-6 space-y-4 shadow-lg">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex-1 space-y-2">
+          <div className="flex-1">
             <h1 className="text-2xl font-bold leading-tight text-foreground" data-testid="text-issue-title">
               {analysis.issueTitle || "No title available"}
             </h1>
-            <div className="flex items-center gap-2 text-sm">
-              <span className={confidenceConfig[confidence].color} data-testid="text-confidence">
-                {confidenceConfig[confidence].label}
-              </span>
-            </div>
           </div>
           <Badge
             variant="outline"

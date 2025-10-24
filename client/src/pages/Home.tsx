@@ -29,14 +29,9 @@ export default function Home() {
     mutationFn: async (imageData: string) => {
       const res = await apiRequest("POST", "/api/analyze", { imageData });
       const analysisResponse = await res.json() as AnalysisResponse;
-      console.log("API Response:", analysisResponse);
-      console.log("Response type:", typeof analysisResponse);
-      console.log("Response keys:", Object.keys(analysisResponse || {}));
       return { response: analysisResponse, imageData };
     },
     onSuccess: (data) => {
-      console.log("onSuccess data:", data);
-      console.log("onSuccess data.response:", data.response);
       setCurrentAnalysis(data);
       setViewMode("results");
       queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
