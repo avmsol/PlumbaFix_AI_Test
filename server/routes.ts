@@ -32,8 +32,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to fetch user" });
     }
   });
-  // Analyze plumbing image endpoint (works for both authenticated and anonymous users)
-  app.post("/api/analyze", async (req: any, res) => {
+  // Analyze plumbing image endpoint (protected - requires authentication)
+  app.post("/api/analyze", checkJwt, isAuthenticated, async (req: any, res) => {
     try {
       const { imageData } = req.body;
 
@@ -56,8 +56,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate the response structure
       const validatedResult = analysisResponseSchema.parse(analysisResult);
 
-      // Get userId if user is authenticated (optional) - check for Auth0 JWT
-      const userId = req.auth?.payload?.sub || null;
+      // Get userId from Auth0 JWT token
+      const userId = getUserId(req);
 
       // Store the analysis in database with parts and tools as structured data
       const savedAnalysis = await storage.createAnalysis({
@@ -72,8 +72,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timestamp: new Date(),
       });
 
-      // Return the full analysis response
-      res.json(validatedResult);
+      // Return the saved analysis with ID and user info
+      res.json(savedAnalysis);
     } catch (error) {
       console.error("Analysis error:", error);
       
@@ -90,17 +90,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get all analyses (user-specific if authenticated, all if anonymous)
-  app.get("/api/analyses", async (req: any, res) => {
+  // Get all analyses for authenticated user (protected)
+  app.get("/api/analyses", checkJwt, isAuthenticated, async (req: any, res) => {
     try {
-      let analyses;
-      // Check if user has valid Auth0 JWT token
-      if (req.auth?.payload?.sub) {
-        const userId = req.auth.payload.sub;
-        analyses = await storage.getUserAnalyses(userId);
-      } else {
-        analyses = await storage.getAllAnalyses();
-      }
+      const userId = getUserId(req);
+      const analyses = await storage.getUserAnalyses(userId);
       res.json(analyses);
     } catch (error) {
       console.error("Get analyses error:", error);
@@ -110,15 +104,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get single analysis by ID
-  app.get("/api/analyses/:id", async (req, res) => {
+  // Get single analysis by ID (protected - must be owned by user)
+  app.get("/api/analyses/:id", checkJwt, isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
+      const userId = getUserId(req);
       const analysis = await storage.getAnalysis(id);
 
       if (!analysis) {
         return res.status(404).json({ 
           message: "Analysis not found" 
+        });
+      }
+
+      // Ensure the analysis belongs to the requesting user
+      if (analysis.userId !== userId) {
+        return res.status(403).json({ 
+          message: "Access denied" 
         });
       }
 

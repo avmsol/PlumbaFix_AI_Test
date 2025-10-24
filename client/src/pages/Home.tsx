@@ -29,8 +29,20 @@ export default function Home() {
   const analyzeMutation = useMutation({
     mutationFn: async (imageData: string) => {
       const res = await apiRequest("POST", "/api/analyze", { imageData });
-      const analysisResponse = await res.json() as AnalysisResponse;
-      return { response: analysisResponse, imageData };
+      const savedAnalysis = await res.json() as Analysis;
+      
+      // Convert saved Analysis to the format expected by AnalysisResults
+      return {
+        response: {
+          issueTitle: savedAnalysis.issueTitle,
+          description: savedAnalysis.description,
+          severity: savedAnalysis.severity as "low" | "medium" | "high" | "critical",
+          confidence: savedAnalysis.confidence as "low" | "medium" | "high",
+          parts: Array.isArray(savedAnalysis.parts) ? savedAnalysis.parts : JSON.parse(savedAnalysis.parts as string),
+          tools: Array.isArray(savedAnalysis.tools) ? savedAnalysis.tools : JSON.parse(savedAnalysis.tools as string),
+        },
+        imageData: savedAnalysis.imageData,
+      };
     },
     onSuccess: (data) => {
       setCurrentAnalysis(data);

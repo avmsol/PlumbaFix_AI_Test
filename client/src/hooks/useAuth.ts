@@ -13,29 +13,11 @@ export function useAuth() {
   } = useAuth0();
 
   // Only fetch user data from DB if authenticated with Auth0
+  // Uses the default queryFn which will automatically include the access token
   const { data: dbUser, isLoading: dbLoading } = useQuery({
     queryKey: ["/api/auth/user"],
     enabled: auth0Authenticated,
     retry: false,
-    queryFn: async () => {
-      try {
-        const token = await getAccessTokenSilently();
-        const response = await fetch("/api/auth/user", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        
-        if (!response.ok) {
-          throw new Error("Failed to fetch user");
-        }
-        
-        return response.json();
-      } catch (error) {
-        console.error("Error fetching user from DB:", error);
-        return null;
-      }
-    },
   });
 
   return {
